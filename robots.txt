@@ -1,0 +1,19 @@
+# Robots — waltermedor.fr
+User-agent: *
+Allow: /
+
+# Pages techniques à ne pas indexer
+Disallow: /404.html
+Disallow: /admin.html
+Disallow: /login.html
+
+# Morceaux de page injectés par scripts.js (pas des pages complètes)
+Disallow: /header.html
+Disallow: /footer.html
+Disallow: /section-concerts.html
+
+# Fichiers techniques
+Disallow: /firebase-init.js
+Disallow: /scripts.js
+
+Sitemap: https://waltermedor.fr/sitemap.xml

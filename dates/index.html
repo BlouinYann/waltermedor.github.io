@@ -7,6 +7,139 @@
     <title>Dates | Walter Medor</title>
     <link rel="stylesheet" href="../style.css">
     <script src="../scripts.js" defer></script>
+    <style>
+        /* Pictos propres à la page Dates (le reste est dans style.css).
+           Ils sont accrochés aux lignes de concert : plus il y a de dates,
+           plus il y en a. Un picto toutes les 3 dates, gauche/droite. */
+
+        /* Saturne (style.css) remontée à côté des filtres :
+           la marge des listes est réservée aux pictos des dates */
+        main::after { top: 150px; }
+
+        .dates-section .concert-item { position: relative; }
+
+        .dates-section .concert-item::after {
+            content: none;
+            position: absolute;
+            top: 50%;
+            width: 96px;
+            height: 86px;
+            background-position: center;
+            background-size: contain;
+            background-repeat: no-repeat;
+            pointer-events: none;
+        }
+
+        /* Prochaines dates : cycle de 4 pictos */
+        #upcomingList .concert-item:nth-child(12n+2)::after {
+            content: '';
+            right: -140px;
+            background-image: url('/Images/Pictos/meteorite.png');
+            transform: translateY(-50%) rotate(12deg);
+        }
+
+        #upcomingList .concert-item:nth-child(12n+5)::after {
+            content: '';
+            left: -140px;
+            background-image: url('/Images/Pictos/rochers2.png');
+            transform: translateY(-50%) rotate(-8deg);
+        }
+
+        #upcomingList .concert-item:nth-child(12n+8)::after {
+            content: '';
+            right: -140px;
+            background-image: url('/Images/Pictos/king_planet.png');
+            transform: translateY(-50%) rotate(-6deg);
+        }
+
+        #upcomingList .concert-item:nth-child(12n+11)::after {
+            content: '';
+            left: -140px;
+            background-image: url('/Images/Pictos/couronne2.png');
+            transform: translateY(-50%) rotate(-14deg);
+        }
+
+        /* Anciennes dates : la liste la plus longue, donc la plus variée.
+           Cycle de 8 pictos, un toutes les 3 lignes, gauche/droite. */
+        #pastList .concert-item::after { opacity: 0.65; }
+
+        #pastList .concert-item:nth-child(24n+2)::after {
+            content: '';
+            right: -130px;
+            width: 60px;
+            height: 60px;
+            background-image: url('/Images/Pictos/star_black1.png');
+            transform: translateY(-50%) rotate(10deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+5)::after {
+            content: '';
+            left: -130px;
+            width: 90px;
+            height: 60px;
+            background-image: url('/Images/Pictos/rochers.png');
+            transform: translateY(-50%) rotate(0deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+8)::after {
+            content: '';
+            right: -130px;
+            width: 90px;
+            height: 82px;
+            background-image: url('/Images/Pictos/constellations.png');
+            transform: translateY(-50%) rotate(-6deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+11)::after {
+            content: '';
+            left: -130px;
+            width: 64px;
+            height: 60px;
+            background-image: url('/Images/Pictos/atom.png');
+            transform: translateY(-50%) rotate(8deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+14)::after {
+            content: '';
+            right: -130px;
+            width: 60px;
+            height: 60px;
+            background-image: url('/Images/Pictos/star_black2.png');
+            transform: translateY(-50%) rotate(-12deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+17)::after {
+            content: '';
+            left: -130px;
+            width: 76px;
+            height: 70px;
+            background-image: url('/Images/Pictos/meteorite2.png');
+            transform: translateY(-50%) rotate(14deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+20)::after {
+            content: '';
+            right: -130px;
+            width: 96px;
+            height: 60px;
+            background-image: url('/Images/Pictos/couronnes.png');
+            transform: translateY(-50%) rotate(-4deg);
+        }
+
+        #pastList .concert-item:nth-child(24n+23)::after {
+            content: '';
+            left: -130px;
+            width: 86px;
+            height: 54px;
+            background-image: url('/Images/Pictos/rochers3.png');
+            transform: translateY(-50%) rotate(6deg);
+        }
+
+        /* Uniquement quand il y a de la place dans les marges */
+        @media (max-width: 1300px) {
+            .dates-section .concert-item::after { content: none !important; }
+        }
+    </style>
 </head>
 
 <body>

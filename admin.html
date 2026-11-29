@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../style.css">
   <script src="../scripts.js" defer></script>
   <style>
+    [hidden] { display: none !important; }
     .dup-warning {
       border: 1px solid #c2ad86;
       border-left: 5px solid #d9a441;
@@ -19,11 +20,34 @@
     .dup-list { margin: 0 0 10px; padding-left: 20px; }
     .dup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .dup-actions .btn { flex: 1 1 220px; }
+
+    /* --- Visuels Instagram --- */
+    .visuels { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin: 12px 0 8px; }
+    .visuel { margin: 0; flex: 0 1 300px; }
+    .visuel figcaption { margin: 10px 0 0; }
+    .apercu {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      background: #eee;
+    }
+    .apercu-story { max-width: 240px; aspect-ratio: 9 / 16; }
+    .apercu-post { max-width: 300px; aspect-ratio: 3 / 4; }
+    .story-hint { opacity: 0.75; font-size: 0.9em; }
+    .legende-box { margin: 18px 0 6px; max-width: 640px; }
+    .legende-box label { display: block; font-weight: bold; margin-bottom: 6px; }
+    .legende-box textarea {
+      width: 100%; box-sizing: border-box; min-height: 190px; resize: vertical;
+      font: inherit; line-height: 1.45; padding: 10px 12px; border-radius: 6px;
+    }
+    #storyCard .dup-actions .btn { text-align: center; text-decoration: none; }
   </style>
 </head>
 
 <body class="admin-page">
-  
+        <header id="main-header"></header>
+
   <div class="loading-gate" id="loadingGate">Vérification de la session…</div>
 
   <div class="admin-wrap" id="appWrap" style="display:none;">
@@ -62,12 +86,27 @@
           <input type="text" id="salle" placeholder="Le Ferrailleur">
         </div>
         <div class="auth-field">
+          <label for="article">Article devant la salle</label>
+          <select id="article">
+            <option value="">Auto (d'après le nom)</option>
+            <option value="à">à — à La Cigale, à Cholet</option>
+            <option value="au">au — au Jardin de Verre</option>
+            <option value="à la">à la — à la Carène</option>
+            <option value="à l'">à l' — à l'Olympia</option>
+            <option value="aux">aux — aux Abattoirs</option>
+          </select>
+        </div>
+        <div class="auth-field">
           <label for="lien">Lien billetterie</label>
           <input type="url" id="lien" placeholder="https://...">
         </div>
         <div class="field-check">
           <input type="checkbox" id="publie" checked>
           <label for="publie">Visible sur le site public</label>
+        </div>
+        <div class="field-check">
+          <input type="checkbox" id="story">
+          <label for="story">Générer la story Instagram</label>
         </div>
         <div class="full dup-warning" id="dupWarning" hidden>
           <p class="dup-title">Attention : un concert est déjà enregistré à cette date</p>
@@ -85,6 +124,42 @@
       </form>
     </section>
 
+    <section class="admin-card" id="storyCard" hidden>
+      <h2>Visuels Instagram</h2>
+      <p id="storyInfo"></p>
+      <div class="visuels">
+        <figure class="visuel">
+          <img id="apercu-story" class="apercu apercu-story" alt="Aperçu de la story">
+          <figcaption>Story · 1080 × 1920<br><span class="story-hint">Zone libre en bas pour le sticker « Lien ».</span></figcaption>
+          <div class="dup-actions">
+            <a class="btn btn-gold" id="dl-story">Télécharger</a>
+            <button type="button" class="btn btn-gold" id="share-story" hidden>Partager…</button>
+          </div>
+        </figure>
+        <figure class="visuel">
+          <img id="apercu-post" class="apercu apercu-post" alt="Aperçu de la publication">
+          <figcaption>Publication · 1080 × 1440 (3:4)<br><span class="story-hint">Format plein du fil, sans recadrage dans la grille.</span></figcaption>
+          <div class="dup-actions">
+            <a class="btn btn-gold" id="dl-post">Télécharger</a>
+            <button type="button" class="btn btn-gold" id="share-post" hidden>Partager…</button>
+          </div>
+        </figure>
+      </div>
+      <div class="legende-box">
+        <label for="legende">Texte de la publication</label>
+        <textarea id="legende" rows="8"></textarea>
+        <div class="dup-actions">
+          <button type="button" class="btn btn-ghost" id="legendeReroll">Autre texte</button>
+          <button type="button" class="btn btn-gold" id="legendeCopy">Copier le texte</button>
+        </div>
+      </div>
+      <div class="dup-actions">
+        <button type="button" class="btn btn-ghost" id="storyReroll">Autres pictos</button>
+        <button type="button" class="btn btn-ghost" id="storyCopyLink" hidden>Copier le lien billetterie</button>
+        <button type="button" class="btn btn-ghost" id="storyClose">Fermer</button>
+      </div>
+    </section>
+
     <section class="admin-card">
       <h2>Dates de concert</h2>
       <table class="admin-table">
@@ -95,6 +170,8 @@
       </table>
       <div class="admin-empty" id="emptyState" style="display:none;">Aucune date pour le moment.</div>
     </section>
+        <footer id="main-footer">
+
   </div>
 
   <script type="module">
@@ -140,6 +217,8 @@
       document.getElementById('latitude').value = '';
       document.getElementById('longitude').value = '';
       document.getElementById('publie').checked = true;
+      document.getElementById('story').checked = false;
+      document.getElementById('article').value = '';
       resetCodePostalSelect();
       formTitle.textContent = 'Ajouter une date de concert';
       cancelEditBtn.style.display = 'none';
@@ -150,6 +229,7 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('concertId').value;
+      const avecStory = document.getElementById('story').checked;
       const data = {
         date: document.getElementById('date').value,
         ville: document.getElementById('ville').value.trim(),
@@ -158,26 +238,28 @@
         latitude: document.getElementById('latitude').value ? parseFloat(document.getElementById('latitude').value) : null,
         longitude: document.getElementById('longitude').value ? parseFloat(document.getElementById('longitude').value) : null,
         salle: document.getElementById('salle').value.trim(),
+        article: document.getElementById('article').value,
         lien: document.getElementById('lien').value.trim(),
         publie: document.getElementById('publie').checked
       };
       // Doublon : un autre concert existe déjà à cette date ?
       const doublons = allConcerts.filter((c) => c.date === data.date && c.id !== id);
       if (doublons.length) {
-        pendingSave = { id, data };
+        pendingSave = { id, data, avecStory };
         showDupWarning(doublons);
         return;
       }
-      await saveConcert(id, data);
+      await saveConcert(id, data, avecStory);
     });
 
-    async function saveConcert(id, data) {
+    async function saveConcert(id, data, avecStory = false) {
       if (id) {
         await updateDoc(doc(db, 'concerts', id), data);
       } else {
         await addDoc(concertsCol, data);
       }
       resetForm();
+      if (avecStory) await afficherStory(data);
     }
 
     // --- Avertissement doublon : affiché dans la page (pas de pop-up) ---
@@ -202,10 +284,10 @@
 
     document.getElementById('dupConfirmBtn').addEventListener('click', async () => {
       if (!pendingSave) return;
-      const { id, data } = pendingSave;
+      const { id, data, avecStory } = pendingSave;
       dupWarning.hidden = true;
       pendingSave = null;
-      await saveConcert(id, data);
+      await saveConcert(id, data, avecStory);
     });
 
     document.getElementById('dupCancelBtn').addEventListener('click', hideDupWarning);
@@ -221,8 +303,10 @@
       document.getElementById('latitude').value = c.latitude != null ? c.latitude : '';
       document.getElementById('longitude').value = c.longitude != null ? c.longitude : '';
       document.getElementById('salle').value = c.salle || '';
+      document.getElementById('article').value = c.article || '';
       document.getElementById('lien').value = c.lien || '';
       document.getElementById('publie').checked = !!c.publie;
+      document.getElementById('story').checked = false;
 
       // Reconstruit l'option du code postal existant (même si on n'a pas
       // re-interrogé l'API, on garde au moins la valeur déjà enregistrée)
@@ -318,6 +402,449 @@
       await deleteDoc(doc(db, 'concerts', id));
     }
 
+    // =====================================================================
+    // --- Visuels Instagram : story 1080×1920 + publication 1080×1440 ---
+    // =====================================================================
+    const STORY = {
+      groupe: 'WALTER MÉDOR',                 // texte de secours si le logo ne charge pas
+      fond: '../Images/fond-meteore.jpg',     // fond du site
+      logo: '../Images/logo.png',             // logo du groupe
+      // Nombre de pictos par affiche (parmi les 6 emplacements)
+      nbPictos: 4,
+      // Pictos rangés par famille (PNG dans Images/Pictos) :
+      // au plus UN picto par famille sur une même affiche.
+      familles: [
+        ['star_color1', 'star_color2', 'star_color3'],   // étoiles jaunes
+        ['star_black1', 'star_black2'],                  // étoiles noires
+        ['stars', 'constellations'],                     // petites étoiles
+        ['couronne', 'couronne2', 'couronnes', 'king_planet'],
+        ['meteorite', 'meteorite2', 'comette'],
+        ['rochers', 'rochers2', 'rochers3'],
+        ['oiseau1', 'oiseau2'],
+        ['saturne'],
+        ['lune'],
+        ['atom'],
+        ['coeur']
+      ],
+      dossierPictos: '../Images/Pictos/',
+      // --- Textes de publication (un tiré au hasard) ---
+      // Variables : {date} « vendredi 12 février », {jour} « vendredi », {Jour} « Vendredi »,
+      // {ville}, {salle}, {lieu} (« Salle (Ville) » ou juste la ville), {dep} « 49 »,
+      // {aLieu} : le lieu avec son article (« au Jardin de Verre (Cholet) », « à Cholet »)
+      legendes: [
+        "Alerte météo : chute de Walter Médor prévue sur {ville} le {date}. Prévoir bouchons d'oreilles, chaussures de rechange et une soif raisonnable. ☄️",
+        "{Jour} {date}, on débarque {aLieu}. On n'a prévenu personne, sauf toi. Garde-le pour toi (et pour 300 potes). 🤫",
+        "Les astres sont formels : le {date}, ta place est {aLieu}. Ton horoscope, c'est nous. 🔮",
+        "Communiqué officiel : le {date}, {ville} sera déclarée zone de guinguette sinistrée. Merci de venir constater les dégâts sur place. 💥",
+        "On a demandé à {ville} si elle était prête. Elle n'a pas répondu. On vient quand même, le {date}.",
+        "Ce {jour}, annule ton cours de yoga. Rendez-vous {aLieu} pour ta séance de rééducation auditive. 🧘🔊",
+        "Un météore va s'écraser sur {ville} le {date}. Les scientifiques conseillent de s'abriter. Nous, on conseille de danser dessous. ☄️💃",
+        "Au programme le {date} {aLieu} : du bruit, de la sueur, des refrains à hurler et probablement des instruments maltraités. Âmes sensibles bienvenues.",
+        "Ta grand-mère vient. Ton boss vient peut-être. Ton ex, on ne sait pas. Toi, tu viens : {date}, {lieu}. 👵",
+        "{ville}, sors tes plus belles chaussures de danse : on va les abîmer ensemble le {date}. 👞",
+        "Si tu lis ce message, tu es officiellement convoqué·e le {date} {aLieu}. Absence non justifiée = mauvais karma pendant 7 ans. 📜",
+        "Le {date}, Walter Médor atterrit à {ville}. Aucun dégât matériel à déplorer, à part ta voix le lendemain. 🛸",
+        "Le {date}, on joue {aLieu}. Ton kiné te déconseille formellement de venir danser. Ton kiné n'est pas invité. 🕺",
+        "Bulletin d'information : la gravité sera suspendue {aLieu} le {date}, de l'ouverture des portes jusqu'au dernier rappel. ☄️",
+        "On a vérifié : {ville} n'a jamais connu ça. Selon nos calculs, ça devrait se passer le {date}. Les assurances ne couvrent pas.",
+        "Ce {jour}, mets ta plus belle chemise. Celle que tu ne regretteras pas d'avoir trempée. Rendez-vous {aLieu}. 👔💦",
+        "La NASA a confirmé l'impact : {ville}, {date}. Aucune trajectoire alternative n'est envisagée. Toi non plus, t'as pas le choix. 🛰️",
+        "Le {date}, Walter Médor s'installe {aLieu}. Prévoir : des amis, de l'eau, et une excuse pour ton réveil du lendemain. ⏰",
+        "Avis aux habitants de {ville} : un tapage nocturne est officiellement programmé le {date}. Inutile d'appeler les voisins, invite-les. 🏘️",
+        "Pas de panique. Mais si. Un peu de panique. Le {date}, on débarque {aLieu}. 😱",
+        "Le {date}, {aLieu}, un concert classé « déconseillé aux tympans fragiles et aux pieds timides ». Venez quand même, on est gentils.",
+        "On ne sait pas encore ce qu'on jouera le {date} {aLieu}. Mais on sait que ce sera fort, et que tu chanteras faux. Comme nous. 🎤",
+        "Petite annonce : groupe de rock guinguette cherche public bruyant à {ville}, le {date}. Expérience non requise, enthousiasme exigé. 📰",
+        "{Jour} {date}, phénomène céleste rare visible depuis {ville}. Les astronomes recommandent de l'observer de très près, au premier rang. 🔭",
+        "Ta mission, si tu l'acceptes : être {aLieu} le {date}. Ce message s'autodétruira dans les 24 heures. 💣",
+        "On a rangé le violoncelle, accordé les guitares et rempli les pintes. Il ne manque plus que toi, le {date} {aLieu}. 🍺",
+        "Recette du {jour} {aLieu} : un météore, une pincée de guinguette, beaucoup de décibels. Laisser mijoter jusqu'à épuisement. 👨‍🍳",
+        "Le {date}, un violoncelle va subir des choses qu'aucun conservatoire n'a jamais autorisées. Rendez-vous {aLieu}. 🎻",
+        "Basse, guitare, batterie, violoncelle. Quatre instruments, zéro modération. {Jour} {date}, {aLieu}. 🔊",
+        "Notre violoncelliste a promis à sa prof de solfège de rester sage le {date}. Spoiler : elle ne sera pas là pour vérifier. Rendez-vous {aLieu}.",
+        "Le {date}, notre batteur va taper sur des trucs pendant 1 h 30 {aLieu}. Et il paraît qu'on appelle ça de la musique. 🥁",
+        "{ville}, le {date}, ta cage thoracique va découvrir ce que vibrer veut dire. Merci qui ? Merci le bassiste. 🎸",
+        "Les cordes du violoncelle sont changées, la batterie est réaccordée (enfin, on croit), la guitare est branchée. Il manque toi, le {date} {aLieu}.",
+        "Le {date}, {aLieu} : une batterie qui cogne, une basse qui gronde, une guitare qui crie et un violoncelle qui ne sait plus où il habite. ☄️",
+        "Fun fact : un violoncelle pèse environ 3 kg. Notre son, beaucoup plus. Viens soulever ça avec nous le {date} {aLieu}. 🏋️",
+        "Le {date}, le bassiste s'est engagé à ne pas faire de solo. Le batteur, lui, n'a rien promis. Rendez-vous {aLieu}. 🥁",
+        "Quatre musiciens, quatre instruments, une seule mission : te faire perdre ta voix {aLieu} le {date}. 🎤",
+        "Musique de chambre ? Oui, si ta chambre supporte 110 décibels. Sinon, rendez-vous {aLieu} le {date}. 🛏️🔊",
+        "Il y aura des cordes frottées, des cordes grattées, des peaux frappées et des voix cassées. {Jour} {date}, {aLieu}. 🎸🎻🥁",
+        "Le {date}, {ville} entre officiellement dans l'histoire. Enfin, au moins dans la nôtre. Rendez-vous {aLieu}. 📖",
+        "Tu cherchais une excuse pour sortir ce {jour} ? On vient de t'en fournir une, pas de quoi. {aLieu}, le {date}.",
+        "Météo du {date} sur {ville} : averses de sueur, rafales de décibels, risque élevé de bonne humeur. ☄️🌧️",
+        "Le {date}, on a rendez-vous {aLieu}. Toi, nous, et quelques inconnus qui deviendront tes meilleurs potes vers 23 h. 🍻",
+        "Rappel : la vie est courte, le {date} est un {jour}, et {ville} n'attend que toi. Fais le calcul. 🧮",
+        "Le {date}, laisse ton canapé seul quelques heures. Il comprendra. Rendez-vous {aLieu}. 🛋️",
+        "Ceci n'est pas un exercice. Le {date}, {aLieu}. Répétons : ceci n'est PAS un exercice. 🚨",
+        "Ton futur toi te remerciera d'être venu le {date} {aLieu}. Ton futur toi du lendemain matin, un peu moins. 😵",
+        "Nouvelle escale de notre tournée internationnale : {ville}, le {date}. Attache ta ceinture, on traverse une zone de turbulences. ✈️☄️",
+        "Le {date}, on te propose un deal : tu viens {aLieu}, on s'occupe du reste. Sauf de ton retour, ça c'est ton problème. 🚕",
+        "Les places partent vite, les souvenirs restent longtemps, et les acouphènes un peu entre les deux. {Jour} {date}, {aLieu}.",
+        "Entre deux crises existentielles, viens crier des refrains avec nous le {date} {aLieu}. C'est thérapeutique. 🧠",
+        "Le {date}, {ville} va trembler. Les sismologues sont prévenus, les voisins un peu moins. 📈",
+        "Programme de ton {jour} soir : 1. Venir {aLieu}. 2. Danser. 3. Ne plus rien regretter. 4. Recommencer à la prochaine date.",
+        "Un jour, tes petits-enfants te demanderont où tu étais le {date}. Réponds « {aLieu} » et sois fier·e. 👴👵"
+
+
+
+      ],
+      // Ligne ajoutée via {billets}, seulement si un lien billetterie est renseigné
+      ligneBillets: "\n🎟 Billets : lien en bio",
+      // Ajouté à la fin de chaque texte (vide '' pour désactiver)
+      piedLegende: "\n\n📍 {lieu} · {date}{billets}\n\n#waltermedor #meteore #concert #{villeTag}",
+      texte: '#000000',
+      texteDoux: 'rgba(0, 0, 0, 0.6)'
+    };
+    // Formats générés. Les positions (y) sont des lignes de base de texte.
+    // Emplacements des pictos : centre (x, y), taille max (px), rotation (degrés).
+    const FORMATS = {
+      story: {
+        nom: 'story', W: 1080, H: 1920,
+        // Hors des ~170 px du haut et ~250 px du bas (UI Instagram) ;
+        // la zone centrale ~1520–1650 reste libre pour le sticker lien.
+        logo: { y: 180, h: 240, w: 680 }, groupe: 330,
+        enConcert: 480, jourSemaine: 640,
+        jour: { y: 920, taille: 320 }, mois: { y: 1030, taille: 96 }, annee: 1100,
+        sep: 1160, ville: { y: 1300, taille: 130 }, dep: 1370, salle: 1460,
+        emplacements: [
+          { x: 165, y: 310,  taille: 170, rot: -12 },  // gauche du logo
+          { x: 915, y: 330,  taille: 150, rot: 10 },   // droite du logo
+          { x: 175, y: 800,  taille: 180, rot: 8 },    // gauche du jour
+          { x: 905, y: 790,  taille: 190, rot: -9 },   // droite du jour
+          { x: 160, y: 1580, taille: 150, rot: -6 },   // bas gauche
+          { x: 920, y: 1570, taille: 160, rot: 12 }    // bas droite
+        ]
+      },
+      post: {
+        // Publication 3:4, le format plein du fil et de la grille du profil
+        nom: 'post', W: 1080, H: 1440,
+        logo: { y: 70, h: 210, w: 620 }, groupe: 210,
+        enConcert: 345, jourSemaine: 455,
+        jour: { y: 705, taille: 280 }, mois: { y: 815, taille: 90 }, annee: 880,
+        sep: 930, ville: { y: 1065, taille: 120 }, dep: 1130, salle: 1220,
+        emplacements: [
+          { x: 170, y: 180,  taille: 150, rot: -12 },  // gauche du logo
+          { x: 910, y: 190,  taille: 140, rot: 10 },   // droite du logo
+          { x: 175, y: 620,  taille: 170, rot: 8 },    // gauche du jour
+          { x: 905, y: 610,  taille: 175, rot: -9 },   // droite du jour
+          { x: 150, y: 1330, taille: 140, rot: -6 },   // bas gauche
+          { x: 930, y: 1320, taille: 145, rot: 12 }    // bas droite
+        ]
+      }
+    };
+    let W = 1080, H = 1920; // dimensions du format en cours de dessin
+    let police = 'Georgia, serif';
+
+    const storyCard = document.getElementById('storyCard');
+    const storyInfo = document.getElementById('storyInfo');
+    const storyCopyLink = document.getElementById('storyCopyLink');
+    let storyLien = '';
+    let storyConcert = null;
+    const rendus = {}; // { story: { url, file }, post: { url, file } }
+
+    // Génère les deux formats avec les mêmes pictos
+    async function afficherStory(c) {
+      // « Autres pictos » sur le même concert : on garde le texte (éventuellement retouché)
+      const memeConcert = storyConcert === c && !storyCard.hidden;
+      storyConcert = c;
+      storyLien = c.lien || '';
+      const tirage = await tirerPictos();
+
+      for (const fmt of Object.values(FORMATS)) {
+        const blob = await genererVisuel(c, fmt, tirage);
+        const nom = `${fmt.nom}-${c.date}-${slug(c.ville)}.png`;
+        if (rendus[fmt.nom]) URL.revokeObjectURL(rendus[fmt.nom].url);
+        const url = URL.createObjectURL(blob);
+        const file = new File([blob], nom, { type: 'image/png' });
+        rendus[fmt.nom] = { url, file };
+
+        document.getElementById(`apercu-${fmt.nom}`).src = url;
+        const dl = document.getElementById(`dl-${fmt.nom}`);
+        dl.href = url;
+        dl.download = nom;
+        // Sur mobile : partage direct vers Instagram via la feuille de partage
+        document.getElementById(`share-${fmt.nom}`).hidden =
+          !(navigator.canShare && navigator.canShare({ files: [file] }));
+      }
+
+      if (!memeConcert) afficherLegende(c);
+      storyInfo.textContent = `${formatDate(c.date)} — ${c.ville || ''}${c.salle ? ' · ' + c.salle : ''}`;
+      storyCopyLink.hidden = !storyLien;
+      storyCopyLink.textContent = 'Copier le lien billetterie';
+
+      storyCard.hidden = false;
+      storyCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    Object.keys(FORMATS).forEach((nom) => {
+      document.getElementById(`share-${nom}`).addEventListener('click', async () => {
+        if (!rendus[nom]) return;
+        try { await navigator.share({ files: [rendus[nom].file] }); } catch (e) { /* annulé */ }
+      });
+    });
+
+    document.getElementById('storyReroll').addEventListener('click', () => {
+      if (storyConcert) afficherStory(storyConcert);
+    });
+
+    storyCopyLink.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(storyLien);
+        storyCopyLink.textContent = 'Lien copié ✓';
+      } catch (e) {
+        prompt('Copie le lien :', storyLien);
+      }
+    });
+
+    // --- Texte de publication aléatoire ---
+    const legendeEl = document.getElementById('legende');
+    const legendeCopy = document.getElementById('legendeCopy');
+    let derniereLegende = -1;
+
+    function afficherLegende(c) {
+      const liste = STORY.legendes || [];
+      if (!liste.length) { legendeEl.value = ''; return; }
+      // Tirage au hasard, jamais deux fois de suite le même
+      let i = Math.floor(Math.random() * liste.length);
+      if (liste.length > 1 && i === derniereLegende) i = (i + 1 + Math.floor(Math.random() * (liste.length - 1))) % liste.length;
+      derniereLegende = i;
+      legendeEl.value = remplir(liste[i] + (STORY.piedLegende || ''), c);
+      legendeCopy.textContent = 'Copier le texte';
+    }
+
+    function remplir(modele, c) {
+      const d = new Date(c.date + 'T00:00:00');
+      const jour = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+      const vars = {
+        date: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
+        jour,
+        Jour: majuscule(jour),
+        ville: c.ville || '',
+        salle: c.salle || c.ville || '',
+        lieu: c.salle ? `${c.salle} (${c.ville})` : (c.ville || ''),
+        aLieu: c.salle ? `${avecArticle(c.salle, c.article)} (${c.ville})` : `à ${c.ville || ''}`,
+        dep: departement(c.codePostal),
+        villeTag: slug(c.ville).replace(/-/g, ''),
+        billets: c.lien ? (STORY.ligneBillets || '') : ''
+      };
+      // {date} commence déjà par le jour : évite « Vendredi vendredi 12 février »
+      modele = modele.replace('{Jour} {date}', '{DateMaj}');
+      vars.DateMaj = majuscule(vars.date);
+      return modele.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+    }
+
+    // « Le Ferrailleur » + au -> « au Ferrailleur » ; « La Cigale » -> « à La Cigale »
+    function avecArticle(salle, article) {
+      const debut = (mot) => salle.toLowerCase().startsWith(mot);
+      if (!article) {
+        if (debut('les ')) article = 'aux';
+        else if (debut('le ')) article = 'au';
+        else article = 'à';
+      }
+      if (article === 'au' && debut('le ')) return `au ${salle.slice(3)}`;
+      if (article === 'aux' && debut('les ')) return `aux ${salle.slice(4)}`;
+      // Nom qui contient déjà son article (« La Cigale », « L'Olympia ») : on ne le double pas
+      if ((article === 'à la' && debut('la ')) || (article === "à l'" && /^l['’]/i.test(salle))) return `à ${salle}`;
+      return article.endsWith("'") ? `${article}${salle}` : `${article} ${salle}`;
+    }
+
+    document.getElementById('legendeReroll').addEventListener('click', () => {
+      if (storyConcert) afficherLegende(storyConcert);
+    });
+
+    legendeCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(legendeEl.value);
+        legendeCopy.textContent = 'Texte copié ✓';
+      } catch (e) {
+        legendeEl.select();
+      }
+    });
+
+    document.getElementById('storyClose').addEventListener('click', () => {
+      storyCard.hidden = true;
+    });
+
+    async function genererVisuel(c, fmt, tirage) {
+      W = fmt.W;
+      H = fmt.H;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Reprend la police des titres du site
+      const h1 = document.querySelector('h1');
+      if (h1) police = getComputedStyle(h1).fontFamily || police;
+      await document.fonts.ready;
+
+      // Fond blanc + image fond-meteore du site
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (STORY.fond) {
+        try {
+          dessinerCouvrant(ctx, await chargerImageCache(STORY.fond));
+        } catch (e) {
+          console.warn('Fond introuvable :', STORY.fond);
+        }
+      }
+
+      dessinerPictos(ctx, tirage, fmt.emplacements);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      const cx = W / 2;
+      const maxW = W - 160;
+
+      // Logo en haut
+      let logoOk = false;
+      if (STORY.logo) {
+        try {
+          const logo = await chargerImageCache(STORY.logo);
+          const lw = logo.naturalWidth || logo.width || 600;
+          const lh = logo.naturalHeight || logo.height || 300;
+          const ratio = Math.min(fmt.logo.w / lw, fmt.logo.h / lh);
+          const w = lw * ratio, h = lh * ratio;
+          ctx.drawImage(logo, cx - w / 2, fmt.logo.y + (fmt.logo.h - h) / 2, w, h);
+          logoOk = true;
+        } catch (e) {
+          console.warn('Logo introuvable :', STORY.logo);
+        }
+      }
+      if (!logoOk) ecrire(ctx, STORY.groupe, cx, fmt.groupe, maxW, 72, '700', STORY.texte, 14);
+      ecrire(ctx, 'EN CONCERT', cx, fmt.enConcert, maxW, 34, '400', STORY.texteDoux, 16);
+
+      const d = new Date(c.date + 'T00:00:00');
+      const jourSemaine = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+      const mois = d.toLocaleDateString('fr-FR', { month: 'long' });
+
+      ecrire(ctx, majuscule(jourSemaine), cx, fmt.jourSemaine, maxW, 76, 'italic 400', STORY.texte);
+      ecrire(ctx, String(d.getDate()), cx, fmt.jour.y, maxW, fmt.jour.taille, '700', STORY.texte);
+      ecrire(ctx, mois.toUpperCase(), cx, fmt.mois.y, maxW, fmt.mois.taille, '700', STORY.texte, 10);
+      ecrire(ctx, String(d.getFullYear()), cx, fmt.annee, maxW, 50, '400', STORY.texteDoux, 8);
+
+      // Séparateur
+      const sep = ctx.createLinearGradient(cx - 220, 0, cx + 220, 0);
+      sep.addColorStop(0, 'rgba(0,0,0,0)');
+      sep.addColorStop(0.5, STORY.texte);
+      sep.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sep;
+      ctx.fillRect(cx - 220, fmt.sep, 440, 3);
+
+      ecrire(ctx, (c.ville || '').toUpperCase(), cx, fmt.ville.y, maxW, fmt.ville.taille, '700', STORY.texte, 4, 56);
+      const dep = departement(c.codePostal);
+      if (dep) ecrire(ctx, `(${dep})`, cx, fmt.dep, maxW, 50, '400', STORY.texteDoux);
+      if (c.salle) ecrire(ctx, c.salle, cx, fmt.salle, maxW, 62, 'italic 400', STORY.texte, 0, 36);
+
+      return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    // Écrit un texte centré, en réduisant la taille s'il dépasse la largeur
+    function ecrire(ctx, txt, x, y, maxW, taille, style, couleur, espacement = 0, min = 30) {
+      if (!txt) return;
+      let t = taille;
+      while (true) {
+        ctx.font = `${style} ${t}px ${police}`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${espacement}px`;
+        if (ctx.measureText(txt).width <= maxW || t <= min) break;
+        t -= 4;
+      }
+      ctx.fillStyle = couleur;
+      ctx.fillText(txt, x, y);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    }
+
+    // Cache des images déjà chargées (évite de tout recharger à chaque tirage)
+    const cacheImages = new Map();
+    function chargerImageCache(src) {
+      if (!cacheImages.has(src)) cacheImages.set(src, chargerImage(src));
+      return cacheImages.get(src);
+    }
+
+    // Tire les pictos : au plus un par famille
+    async function tirerPictos() {
+      const nb = Math.min(STORY.nbPictos || 0, 6);
+      const tirage = [];
+      if (!nb || !STORY.familles || !STORY.familles.length) return tirage;
+
+      // Familles dans un ordre aléatoire, un picto au hasard dans chacune ;
+      // si un fichier ne charge pas, on passe à la famille suivante.
+      for (const famille of melanger(STORY.familles)) {
+        if (tirage.length >= nb) break;
+        for (const nom of melanger(famille)) {
+          const src = `${STORY.dossierPictos}${nom}.png`;
+          try {
+            tirage.push(await chargerImageCache(src));
+            break;
+          } catch (e) {
+            console.warn('Picto introuvable :', src);
+          }
+        }
+      }
+      return tirage;
+    }
+
+    // Pose les pictos tirés sur des emplacements choisis au hasard
+    function dessinerPictos(ctx, tirage, emplacements) {
+      const places = melanger(emplacements).slice(0, tirage.length);
+      places.forEach((p, i) => {
+        const img = tirage[i];
+        const iw = img.naturalWidth || img.width || p.taille;
+        const ih = img.naturalHeight || img.height || p.taille;
+        const ratio = p.taille / Math.max(iw, ih);
+        const w = iw * ratio, h = ih * ratio;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      });
+    }
+
+    // Mélange de Fisher-Yates (renvoie une copie)
+    function melanger(tab) {
+      const t = tab.slice();
+      for (let i = t.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [t[i], t[j]] = [t[j], t[i]];
+      }
+      return t;
+    }
+
+    function chargerImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    // Équivalent de background-size: cover
+    function dessinerCouvrant(ctx, img) {
+      const ratio = Math.max(W / img.width, H / img.height);
+      const w = img.width * ratio, h = img.height * ratio;
+      ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    }
+
+    function departement(cp) {
+      if (!cp) return '';
+      return cp.startsWith('97') || cp.startsWith('98') ? cp.slice(0, 3) : cp.slice(0, 2);
+    }
+
+    function majuscule(s) {
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+    }
+
+    function slug(s) {
+      return (s || 'concert')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
     // --- Liste en temps réel ---
     function startListening() {
       const q = query(concertsCol, orderBy('date', 'desc'));
@@ -344,10 +871,12 @@
             <td>${escapeHtml(c.salle || '')}</td>
             <td><span class="badge ${c.publie ? 'badge-live' : 'badge-draft'}">${c.publie ? 'Publié' : 'Brouillon'}</span></td>
             <td class="actions">
+              <button class="btn btn-ghost btn-sm" data-action="story">Story</button>
               <button class="btn btn-ghost btn-sm" data-action="edit">Modifier</button>
               <button class="btn btn-danger btn-sm" data-action="delete">Supprimer</button>
             </td>
           `;
+          tr.querySelector('[data-action="story"]').addEventListener('click', () => afficherStory(c));
           tr.querySelector('[data-action="edit"]').addEventListener('click', () => editConcert(c));
           tr.querySelector('[data-action="delete"]').addEventListener('click', () => deleteConcert(c.id));
           rows.appendChild(tr);

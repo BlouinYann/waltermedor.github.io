@@ -1,0 +1,13 @@
+# ─── Secrets — NE JAMAIS committer ──────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Base de données locale ───────────────────────────────────────────────────
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# ─── FireBase
+firebase-init.js

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confidentialité | Walter Medor</title>
+    <link rel="stylesheet" href="../style.css">
+    <script src="../scripts.js" defer></script>
+    <style>
+        /* Pages légales : sobres et lisibles (le reste est dans style.css) */
+        .legal-content {
+            max-width: 720px;
+            margin: 0 auto;
+            font-family: var(--font-read);
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: var(--ink);
+        }
+
+        .legal-content h3 {
+            font-family: var(--font-title);
+            font-weight: normal;
+            color: var(--ink);
+            font-size: 1.6rem;
+            margin: 44px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px dashed var(--grey-light);
+        }
+
+        .legal-content p { margin: 0 0 12px; }
+
+        .legal-content ul { margin: 0 0 12px; padding-left: 22px; }
+
+        .legal-content li { margin-bottom: 8px; }
+
+        .legal-content a { color: var(--red); }
+
+        .legal-update {
+            font-size: 0.95rem;
+            color: var(--ink-soft);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .legal-intro {
+            font-size: 1.15rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        /* Infos à compléter : à retirer une fois remplies */
+        .a-completer {
+            background: var(--yellow);
+            padding: 0 4px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="main-header"></header>
+
+    <main>
+        <section class="legal-content">
+            <h2>Confidentialité</h2>
+            <p class="legal-update">Dernière mise à jour : 28 octobre 2026</p>
+
+            <p class="legal-intro">
+                En bref : on ne vend rien, on ne crée pas de compte, on ne fait pas de pub
+                et on ne collecte rien dans votre dos.
+            </p>
+
+            <h3>Qui est responsable ?</h3>
+            <p>
+                L'association Passe à ton voisin,
+                éditrice du site (voir les <a href="/mentions-legales/">mentions légales</a>).
+                Pour toute question : <a href="mailto:krostof@neuf.fr">krostof@neuf.fr</a>.
+            </p>
+
+            <h3>Le formulaire de contact</h3>
+            <p>
+                Le formulaire ne stocke rien sur ce site : il ouvre simplement votre propre messagerie
+                avec votre message pré-rempli. C'est vous qui choisissez de l'envoyer.
+            </p>
+            <p>
+                Les e-mails que nous recevons (nom, adresse e-mail, message) servent uniquement à vous
+                répondre. Ils ne sont jamais revendus ni transmis, et sont supprimés quand ils ne sont
+                plus utiles, au plus tard trois ans après notre dernier échange.
+            </p>
+
+            <h3>La page Dates</h3>
+            <p>
+                La liste des concerts est chargée depuis Firebase, un service de Google qui héberge
+                nos dates. Aucune donnée vous concernant n'y est enregistrée.
+            </p>
+            <p>
+                Le bouton « Utiliser ma position » demande l'accord de votre navigateur. Votre position
+                sert uniquement, sur votre appareil, à calculer les concerts proches de vous :
+                elle n'est ni envoyée ni conservée. La recherche de ville utilise l'API publique
+                <a href="https://geo.api.gouv.fr" target="_blank" rel="noopener">geo.api.gouv.fr</a>
+                de l'État, qui ne reçoit que le nom tapé.
+            </p>
+
+            <h3>Services extérieurs</h3>
+            <p>Pour fonctionner, ce site fait appel à quelques services qui reçoivent techniquement
+                votre adresse IP, comme pour toute page web :</p>
+            <ul>
+                <li><strong>Notre hébergeur</strong>
+                    (OVH, en France), qui affiche le site.</li>
+                <li><strong>Google Fonts</strong>, pour une des polices du site.</li>
+                <li><strong>YouTube</strong>, pour les vidéos de la page Galerie. Lorsque vous lancez
+                    une vidéo, YouTube peut déposer ses propres cookies, selon sa
+                    <a href="https://policies.google.com/privacy?hl=fr" target="_blank" rel="noopener">politique de confidentialité</a>.</li>
+                <li><strong>Firebase (Google)</strong>, pour la liste des concerts.</li>
+            </ul>
+
+            <h3>Cookies</h3>
+            <p>
+                Ce site ne dépose lui-même aucun cookie et n'utilise aucun outil de mesure d'audience
+                ni de publicité. Seuls les services extérieurs listés ci-dessus peuvent en déposer
+                lorsque vous les utilisez.
+            </p>
+
+            <h3>Vos droits</h3>
+            <p>
+                Vous pouvez à tout moment demander à consulter, corriger ou supprimer les informations
+                vous concernant (par exemple un ancien e-mail), en écrivant à
+                <a href="mailto:krostof@neuf.fr">krostof@neuf.fr</a>.
+            </p>
+            <p>
+                Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une
+                réclamation à la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.
+            </p>
+        </section>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+</body>
+
+</html>

@@ -8,89 +8,79 @@
     <link rel="stylesheet" href="../style.css">
     <script src="../scripts.js" defer></script>
     <style>
-        /* --- SECTION MEMBRES --- */
-        .membres-section {
-            margin-top: 80px;
+        /* Pictos propres à la page Groupe (le reste est dans style.css) */
+
+        /* « sa planète et bien d'autres étendues » */
+        .bio-content > p:nth-of-type(2)::before {
+            content: '';
+            float: right;
+            width: 110px;
+            height: 100px;
+            margin: 0 0 10px 24px;
+            background: url('/Images/Pictos/constellations.png') center / contain no-repeat;
         }
 
-        .membres-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 30px;
-            margin-top: 40px;
-        }
+        /* « un poète en sommeil » */
+        .manifesto { position: relative; }
 
-        .membre-card {
-            text-align: center;
-            position: relative;
-        }
-
-        .membre-photo-wrap {
-            position: relative;
-            overflow: hidden;
-            border: 2px solid var(--color-primary);
-            margin-bottom: 15px;
-            aspect-ratio: 3/4;
-        }
-
-        .membre-photo-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top;
-            filter: grayscale(30%) sepia(20%);
-            transition: filter 0.4s ease, transform 0.4s ease;
-            display: block;
-        }
-
-        .membre-card:hover .membre-photo-wrap img {
-            filter: grayscale(0%) sepia(0%);
-            transform: scale(1.05);
-        }
-
-        .membre-photo-wrap::after {
+        .manifesto::after {
             content: '';
             position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 40%;
-            background: linear-gradient(transparent, rgba(10, 10, 10, 0.7));
+            top: -34px;
+            right: -18px;
+            width: 96px;
+            height: 48px;
+            background: url('/Images/Pictos/stars.png') center / contain no-repeat;
+            transform: rotate(-10deg);
             pointer-events: none;
         }
 
-        .membre-nom {
-            font-family: var(--font-title);
-            font-size: 1.6rem;
-            color: var(--color-white);
-            margin: 0 0 5px 0;
-            letter-spacing: 1px;
-            text-transform: uppercase;
+        /* « l'idiocratie » : les rois de pacotille */
+        .bio-content > p:nth-of-type(4)::before {
+            content: '';
+            float: left;
+            width: 110px;
+            height: 66px;
+            margin: 6px 22px 10px 0;
+            background: url('/Images/Pictos/couronnes.png') center / contain no-repeat;
         }
 
-        .membre-instrument {
-            font-family: var(--font-subtitle);
-            font-size: 0.85rem;
-            color: var(--color-secondary);
-            text-transform: lowercase;
-            letter-spacing: 2px;
+        /* « aux sons cosmiques » */
+        .composition h3::after {
+            content: '';
+            display: inline-block;
+            width: 44px;
+            height: 40px;
+            margin-left: 12px;
+            vertical-align: middle;
+            background: url('/Images/Pictos/atom.png') center / contain no-repeat;
         }
 
-        @media (max-width: 768px) {
-            .membres-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-            }
-
-            .membre-nom {
-                font-size: 1.2rem;
-            }
+        /* Une couronne posée sur chaque membre, comme sur la pochette */
+        .membre-card::before {
+            content: '';
+            position: absolute;
+            top: -24px;
+            right: 12%;
+            width: 46px;
+            height: 34px;
+            z-index: 2;
+            background: url('/Images/Pictos/couronne.png') center / contain no-repeat;
+            transform: rotate(14deg);
+            pointer-events: none;
         }
 
-        @media (max-width: 480px) {
-            .membres-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        .membre-card:nth-child(even)::before {
+            right: auto;
+            left: 12%;
+            transform: rotate(-12deg);
+        }
+
+        @media (max-width: 600px) {
+            .bio-content > p:nth-of-type(2)::before { width: 76px; height: 70px; }
+            .bio-content > p:nth-of-type(4)::before { width: 76px; height: 46px; }
+            .manifesto::after { width: 70px; height: 36px; right: -6px; }
+            .membre-card::before { width: 36px; height: 26px; top: -18px; }
         }
     </style>
 </head>

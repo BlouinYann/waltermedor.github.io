@@ -7,6 +7,61 @@
     <title>Contact | Walter Medor</title>
     <link rel="stylesheet" href="../style.css">
     <script src="../scripts.js" defer></script>
+    <style>
+        /* Pictos propres à la page Contact (le reste est dans style.css) */
+
+        /* L'oiseau messager à côté de « ou écris-nous » */
+        .contact-form-title { position: relative; }
+
+        .contact-form-title::after {
+            content: '';
+            position: absolute;
+            top: -46px;
+            right: 4%;
+            width: 84px;
+            height: 84px;
+            background: url('/Images/Pictos/oiseau1.png') center / contain no-repeat;
+            transform: rotate(6deg);
+            pointer-events: none;
+        }
+
+        /* Une météorite qui file près du bouton d'envoi */
+        #contact-form-wrap { position: relative; }
+
+        #contact-form-wrap::after {
+            content: '';
+            position: absolute;
+            bottom: 30px;
+            right: -110px;
+            width: 80px;
+            height: 70px;
+            background: url('/Images/Pictos/meteorite2.png') center / contain no-repeat;
+            transform: rotate(-14deg);
+            pointer-events: none;
+        }
+
+        /* Étoile jaune sur le message de confirmation */
+        .confirm-msg { position: relative; }
+
+        .confirm-msg::before {
+            content: '';
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            width: 44px;
+            height: 44px;
+            margin-left: -22px;
+            background: url('/Images/Pictos/star_color3.png') center / contain no-repeat;
+        }
+
+        @media (max-width: 900px) {
+            #contact-form-wrap::after { display: none; }
+        }
+
+        @media (max-width: 600px) {
+            .contact-form-title::after { width: 58px; height: 58px; top: -34px; right: 0; }
+        }
+    </style>
 </head>
 
 <body>
