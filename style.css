@@ -2049,6 +2049,8 @@ footer::after {
     font-size: 1.3rem;
     letter-spacing: 2px;
     color: var(--paper);
+    pointer-events: none; /* laisse passer les touchers jusqu'aux flèches */
+
 }
 
 @media (max-width: 768px) {

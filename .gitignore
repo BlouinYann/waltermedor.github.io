@@ -10,4 +10,4 @@ data/
 *.db-wal
 
 # ─── FireBase
-firebase-init.js
+#firebase-init.js
